@@ -1820,6 +1820,10 @@ pub struct Simulator {
     sva_action_locals: Option<std::rc::Rc<Vec<(String, Value)>>>,
     /// §16.15 `default disable iff`, by the scope that declares it.
     sva_default_disable: HashMap<String, Expression>,
+    /// §6.21 / §16.14.6.1: names of static locals of process blocks seen
+    /// declared. A procedural concurrent assertion reading one takes its
+    /// sampled value, not the value at queueing as an automatic local does.
+    sva_static_block_locals: HashSet<String>,
     /// LRM §16.9.3: index of the SVA site whose body is currently
     /// being evaluated. Set by `tick_sva_sites` around each body
     /// eval; consulted by `eval_expr`'s `$past` handler to find the

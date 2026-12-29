@@ -4123,6 +4123,13 @@ impl Simulator {
             }
         }
         self.sampled_static_names(&body_expanded, &mut sampled_names);
+        // §16.14.6.1: a captured static process-block local is sampled in
+        // the Preponed region like a signal.
+        for (_, name) in &captured {
+            if self.sva_static_block_locals.contains(name) {
+                sampled_names.push(name.clone());
+            }
+        }
         sampled_ids.sort_unstable();
         sampled_ids.dedup();
         sampled_names.sort_unstable();
@@ -4282,6 +4289,11 @@ impl Simulator {
             fixed_names,
             lv_init,
             procedural,
+            captured_sampled: captured
+                .iter()
+                .filter(|(_, n)| self.sva_static_block_locals.contains(n))
+                .map(|(k, _)| *k)
+                .collect(),
             captured,
             matured: Vec::new(),
             tick_time: None,
@@ -4614,6 +4626,7 @@ impl Simulator {
             lv_init,
             procedural: false,
             captured: Vec::new(),
+            captured_sampled: Vec::new(),
             matured: Vec::new(),
             tick_time: None,
             explicit_disable: false,

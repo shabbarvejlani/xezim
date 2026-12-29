@@ -272,6 +272,11 @@ pub(super) struct SvaClockedSite {
     /// §16.14.6.1: the automatic variables the property reads, captured
     /// into these slots when the statement executes.
     pub(super) captured: Vec<(usize, String)>,
+    /// §16.14.6.1: the `captured` slots that name a static process-block
+    /// local; those take the sampled value at queueing, where an automatic
+    /// local takes its current value.
+    #[serde(default)]
+    pub(super) captured_sampled: Vec<usize>,
     /// §16.14.6.2: matured instances, each the slot values it captured,
     /// waiting for the next tick of the leading clock.
     pub(super) matured: Vec<SvaEnv>,

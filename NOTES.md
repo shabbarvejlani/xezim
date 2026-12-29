@@ -12,6 +12,9 @@ in [docs/user-guide.md](docs/user-guide.md); building and contributing are in
   `x--`) on a `local output` formal now flows its updated value out into
   the actual argument, as an assignment match item does (§16.10). The
   accumulating-variable counting idiom keeps its count.
+- **Correctness** — A procedural concurrent assertion reading a static
+  process-block local uses its sampled value, while an automatic local
+  keeps its per-instance value (§16.14.6.1).
 
 - **Performance** — Direct signal copies and fanout connections skip
   unnecessary lookups during combinational settling, including in designs

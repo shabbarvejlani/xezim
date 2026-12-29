@@ -588,6 +588,13 @@ impl Simulator {
                     })
                     .collect();
                 let fv_saved = self.open_loop_vars(&fv_names);
+                // §16.14.6.1: a for-init variable is automatic, shadowing a
+                // same-named static process-block local for the loop.
+                let hidden_sva_statics: Vec<String> = fv_names
+                    .iter()
+                    .filter(|n| self.sva_static_block_locals.remove(*n))
+                    .cloned()
+                    .collect();
                 // An init-declared loop variable is automatic and loop-scoped
                 // (§12.7/§6.21): it always gets its own frame when the
                 // process has none. Probing for same-named outer signals only
@@ -736,6 +743,7 @@ impl Simulator {
                     self.pop_loop_frame();
                 }
                 self.unhide_statics(hidden_statics);
+                self.sva_static_block_locals.extend(hidden_sva_statics);
                 self.restore_loop_vars(&fv_saved);
                 // class-perf loop-heat boost (pass C): one call per loop exit.
                 self.record_ast_loop_heat(iters);
@@ -2268,6 +2276,15 @@ impl Simulator {
                         if self.sva_sites[idx].procedural {
                             let mut env = self.sva_sites[idx].lv_init.clone();
                             for (k, name) in &self.sva_sites[idx].captured {
+                                // §16.14.6.1: a static local contributes its
+                                // sampled value; an automatic local its
+                                // current value.
+                                if self.sva_sites[idx].captured_sampled.contains(k) {
+                                    if let Some(v) = self.sva_preponed_names.get(name) {
+                                        env[*k] = v.clone();
+                                        continue;
+                                    }
+                                }
                                 if let Some(v) =
                                     self.local_stack.last().and_then(|m| m.get(name.as_str()))
                                 {

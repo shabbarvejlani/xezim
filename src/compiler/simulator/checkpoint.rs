@@ -125,7 +125,8 @@ use serde::ser::{SerializeSeq, Serializer};
 // §8.4, §13.5.2: PreboundCompiledMethod::frame_leaves may hold class-handle leaves.
 // §10.4.2: NbaSlow::struct_pattern.
 // §14.3, §4.4.2: clocking blocks tick again in the late passes of a slot.
-const MAGIC: &[u8; 8] = b"XZCKPT\x00\xb7";
+// 0xb8 adds captured_sampled on assertion sites (§16.14.6.1).
+const MAGIC: &[u8; 8] = b"XZCKPT\x00\xb8";
 
 #[derive(Default)]
 struct Session {
@@ -2057,6 +2058,7 @@ checkpoint_state!(
     sva_preponed_names,
     sva_preponed_slot,
     sva_sites,
+    sva_static_block_locals,
     sync_name_pool,
     t0_delay_deferred,
     t0_pid_ord,

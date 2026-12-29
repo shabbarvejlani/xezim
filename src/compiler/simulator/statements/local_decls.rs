@@ -878,6 +878,15 @@ impl Simulator {
             {
                 continue;
             }
+            // §16.14.6.1: remember the static process-block locals, so a
+            // procedural concurrent assertion reading one captures its
+            // sampled value rather than its value at queueing. An explicit
+            // `automatic` declaration of the name shadows that.
+            if static_block {
+                self.sva_static_block_locals.insert(d.name.name.clone());
+            } else if matches!(lifetime, Some(crate::ast::types::Lifetime::Automatic)) {
+                self.sva_static_block_locals.remove(&d.name.name);
+            }
             if static_block && (explicit_static || d.init.is_none()) {
                 // Done already? (Allocation-free once it is: the activation
                 // after the first.)
@@ -2121,6 +2130,17 @@ impl Simulator {
                     None => {
                         self.widths.insert(d.name.name.clone(), eff_w);
                     }
+                }
+                // §16.14.6.1: the declaration assignment of a static
+                // process-block local is its sampled value for the slot in
+                // which a procedural assertion first queues on it, before
+                // any Preponed refresh has sampled the name. Once a refresh
+                // has run this slot, its sample stands.
+                if static_block
+                    && (self.sva_preponed_slot != Some(self.time)
+                        || !self.sva_preponed_names.contains_key(&d.name.name))
+                {
+                    self.sva_preponed_names.insert(d.name.name.clone(), v.clone());
                 }
                 self.store_local_decl_value(d, data_type, lifetime, plain, static_block, v);
                 // Track `signed` scalars so reads carry `is_signed`
