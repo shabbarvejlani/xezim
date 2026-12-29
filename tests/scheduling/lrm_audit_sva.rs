@@ -706,3 +706,39 @@ endmodule
         ],
     );
 }
+
+/// §16.14.6.1: a procedural concurrent assertion reading a static
+/// process-block local uses its sampled value (the final value from the
+/// previous execution of the procedure), so every queued instance checks
+/// `foo[10]`; an automatic loop variable keeps its per-instance value.
+#[test]
+fn procedural_assertion_static_local_sampled() {
+    let text = run(
+        "procedural_static_sampled",
+        "t",
+        r#"
+module t;
+  logic clk = 0;
+  bit foo[11];
+  int pf = 0, ff = 0, pa = 0, fa = 0;
+  always #5 clk = !clk;
+  always @(posedge clk) begin
+    int i = 10;
+    for (i = 0; i < 10; i++)
+      a1: assert property (foo[i]) pf++; else ff++;
+  end
+  always @(posedge clk) begin
+    for (int j = 0; j < 10; j++)
+      a2: assert property (foo[j]) pa++; else fa++;
+  end
+  initial begin
+    foo[10] = 1;
+    repeat (2) @(posedge clk);
+    #1 $display("T|static pf=%0d ff=%0d automatic pa=%0d fa=%0d", pf, ff, pa, fa);
+    $finish;
+  end
+endmodule
+"#,
+    );
+    expect(&text, "T|", &["T|static pf=20 ff=0 automatic pa=0 fa=20"]);
+}
