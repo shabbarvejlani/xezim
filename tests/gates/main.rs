@@ -107,3 +107,5 @@ mod pass_switch_array_slices;
 
 #[path = "../fixtures/sim_output.rs"]
 mod sim_output;
+
+mod buf_z_input;
