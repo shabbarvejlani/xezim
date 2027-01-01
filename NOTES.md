@@ -8,6 +8,10 @@ in [docs/user-guide.md](docs/user-guide.md); building and contributing are in
 
 ### Unreleased
 
+- **Correctness**: a constant function call that omits an argument
+  with a default value now inserts the default (§13.4.3, §13.5.3),
+  instead of binding 0.
+
 ### 0.12.0 — mixed-language simulation and SystemVerilog correctness (December 2026)
 
 #### Run VHDL and SystemVerilog together
