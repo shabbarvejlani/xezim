@@ -369,3 +369,5 @@ mod ordered_and_named_defaults;
 
 #[path = "../fixtures/sim_output.rs"]
 mod sim_output;
+
+mod const_fn_default_argument;
